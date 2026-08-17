@@ -1,0 +1,38 @@
+ Volume in drive D is New Volume
+ Volume Serial Number is 58B8-F7A3
+
+ Directory of D:\dev\DinosaurLab
+
+08/17/2026  05:36 AM    <DIR>          .
+08/16/2026  07:08 PM    <DIR>          ..
+08/17/2026  05:36 AM                 0 dinolab.txt
+08/16/2026  07:08 PM    <DIR>          source
+08/16/2026  07:08 PM    <DIR>          textures
+               1 File(s)              0 bytes
+
+ Directory of D:\dev\DinosaurLab\source
+
+08/16/2026  07:08 PM    <DIR>          .
+08/17/2026  05:36 AM    <DIR>          ..
+08/16/2026  07:08 PM           873,744 deino-low.fbx
+08/16/2026  07:08 PM         6,752,832 dinosaur.glb
+               2 File(s)      7,626,576 bytes
+
+ Directory of D:\dev\DinosaurLab\textures
+
+08/16/2026  07:08 PM    <DIR>          .
+08/17/2026  05:36 AM    <DIR>          ..
+08/16/2026  07:08 PM         3,261,203 Deinonych_NormalsMap.tga.png
+08/16/2026  07:08 PM            66,165 Material__361_albedo.jpg
+08/16/2026  07:08 PM           103,989 Material__362_albedo.jpg
+08/16/2026  07:08 PM            16,902 Material__362_normal.png
+08/16/2026  07:08 PM            66,163 Material__362_roughness.jpg
+08/16/2026  07:08 PM           713,882 Material__36_albedo.jpg
+08/16/2026  07:08 PM           398,256 Material__36_AO.jpg
+08/16/2026  07:08 PM            66,163 Material__36_metallic.jpg
+08/16/2026  07:08 PM           809,580 Material__36_roughness.jpg
+               9 File(s)      5,502,303 bytes
+
+     Total Files Listed:
+              12 File(s)     13,128,879 bytes
+               8 Dir(s)  649,561,104,384 bytes free
