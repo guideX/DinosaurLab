@@ -3,25 +3,285 @@
 
  Directory of D:\dev\DinosaurLab
 
-08/17/2026  05:36 AM    <DIR>          .
+08/17/2026  05:45 AM    <DIR>          .
 08/16/2026  07:08 PM    <DIR>          ..
-08/17/2026  05:36 AM                 0 dinolab.txt
-08/16/2026  07:08 PM    <DIR>          source
-08/16/2026  07:08 PM    <DIR>          textures
+08/17/2026  06:00 AM                 0 dinolab.txt
+08/17/2026  06:00 AM    <DIR>          dino_models
                1 File(s)              0 bytes
 
- Directory of D:\dev\DinosaurLab\source
+ Directory of D:\dev\DinosaurLab\.git
+
+08/17/2026  05:45 AM    <DIR>          ..
+08/17/2026  05:40 AM                15 COMMIT_EDITMSG
+08/17/2026  05:39 AM               296 config
+08/17/2026  05:39 AM                73 description
+08/17/2026  05:39 AM                21 HEAD
+08/17/2026  05:39 AM    <DIR>          hooks
+08/17/2026  05:40 AM             1,282 index
+08/17/2026  05:39 AM    <DIR>          info
+08/17/2026  05:40 AM    <DIR>          logs
+08/17/2026  05:40 AM    <DIR>          objects
+08/17/2026  05:40 AM    <DIR>          refs
+08/17/2026  05:40 AM                 0 tgitchangelist
+               6 File(s)          1,687 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\hooks
+
+08/17/2026  05:39 AM    <DIR>          .
+08/17/2026  05:39 AM               478 applypatch-msg.sample
+08/17/2026  05:39 AM             1,972 commit-msg.sample
+08/17/2026  05:39 AM             4,611 fsmonitor-watchman.sample
+08/17/2026  05:39 AM               189 post-update.sample
+08/17/2026  05:39 AM               424 pre-applypatch.sample
+08/17/2026  05:39 AM             1,649 pre-commit.sample
+08/17/2026  05:39 AM               416 pre-merge-commit.sample
+08/17/2026  05:39 AM             1,374 pre-push.sample
+08/17/2026  05:39 AM             4,898 pre-rebase.sample
+08/17/2026  05:39 AM               544 pre-receive.sample
+08/17/2026  05:39 AM             1,492 prepare-commit-msg.sample
+08/17/2026  05:39 AM             2,783 push-to-checkout.sample
+08/17/2026  05:39 AM             2,308 sendemail-validate.sample
+08/17/2026  05:39 AM             3,650 update.sample
+              14 File(s)         26,788 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\info
+
+08/17/2026  05:39 AM    <DIR>          .
+08/17/2026  05:39 AM               240 exclude
+               1 File(s)            240 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\logs
+
+08/17/2026  05:40 AM    <DIR>          .
+08/17/2026  05:40 AM               163 HEAD
+08/17/2026  05:40 AM    <DIR>          refs
+               1 File(s)            163 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\logs\refs
+
+08/17/2026  05:40 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          ..
+08/17/2026  05:40 AM    <DIR>          heads
+08/17/2026  05:40 AM    <DIR>          remotes
+               0 File(s)              0 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\logs\refs\heads
+
+08/17/2026  05:40 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          ..
+08/17/2026  05:40 AM               163 main
+               1 File(s)            163 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\logs\refs\remotes
+
+08/17/2026  05:40 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          ..
+08/17/2026  05:40 AM    <DIR>          origin
+               0 File(s)              0 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\logs\refs\remotes\origin
+
+08/17/2026  05:40 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          ..
+08/17/2026  05:40 AM               145 main
+               1 File(s)            145 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\objects
+
+08/17/2026  05:40 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          2c
+08/17/2026  05:40 AM    <DIR>          30
+08/17/2026  05:39 AM    <DIR>          60
+08/17/2026  05:39 AM    <DIR>          84
+08/17/2026  05:39 AM    <DIR>          85
+08/17/2026  05:40 AM    <DIR>          8c
+08/17/2026  05:39 AM    <DIR>          8f
+08/17/2026  05:39 AM    <DIR>          a9
+08/17/2026  05:39 AM    <DIR>          b4
+08/17/2026  05:39 AM    <DIR>          bb
+08/17/2026  05:39 AM    <DIR>          c0
+08/17/2026  05:39 AM    <DIR>          f0
+08/17/2026  05:40 AM    <DIR>          f1
+08/17/2026  05:39 AM    <DIR>          ff
+08/17/2026  05:39 AM    <DIR>          info
+08/17/2026  05:39 AM    <DIR>          pack
+               0 File(s)              0 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\objects\2c
+
+08/17/2026  05:40 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          ..
+08/17/2026  05:40 AM               303 fb17429b5fb4e05c037f036b335ce9dd1def4e
+               1 File(s)            303 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\objects\30
+
+08/17/2026  05:40 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          ..
+08/17/2026  05:40 AM               133 4bc4937854e09d621f75b8c2d3a5c6e6946575
+               1 File(s)            133 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\objects\60
+
+08/17/2026  05:39 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          ..
+08/17/2026  05:39 AM               855 476da3ba946127fdff31b989be57d7a5fd482f
+08/17/2026  05:39 AM               862 7d40c61a312806b62f73f27e4a187d430e4dc4
+               2 File(s)          1,717 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\objects\84
+
+08/17/2026  05:39 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          ..
+08/17/2026  05:39 AM         6,181,471 d76ba5a3b99429e86ac2f764fe8f2009e021d2
+               1 File(s)      6,181,471 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\objects\85
+
+08/17/2026  05:39 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          ..
+08/17/2026  05:39 AM           793,510 fdfdff4da78f2e9d5a2ad5a4a42f4ba7a3c72e
+               1 File(s)        793,510 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\objects\8c
+
+08/17/2026  05:40 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          ..
+08/17/2026  05:40 AM               122 e6bc5fe4940bcdf03fe9ec436de9185c8924a4
+               1 File(s)            122 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\objects\8f
+
+08/17/2026  05:39 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          ..
+08/17/2026  05:39 AM           387,702 495f16eb82f1215d4780965ad89a327969fa23
+               1 File(s)        387,702 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\objects\a9
+
+08/17/2026  05:39 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          ..
+08/17/2026  05:39 AM           747,443 cffdc070dbc0bf3a4f9b5e1b259f64192b01fb
+               1 File(s)        747,443 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\objects\b4
+
+08/17/2026  05:39 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          ..
+08/17/2026  05:39 AM           704,548 d4b24ad95f286a39b68f5e11acb3c910cacf87
+               1 File(s)        704,548 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\objects\bb
+
+08/17/2026  05:39 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          ..
+08/17/2026  05:39 AM         3,252,157 c6fb55ab2ca7cf560a5128164e5f9dcf0493ca
+               1 File(s)      3,252,157 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\objects\c0
+
+08/17/2026  05:39 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          ..
+08/17/2026  05:39 AM               462 c066cdb2cbf0a7bdc6b9828aabdf0ab71a01c7
+               1 File(s)            462 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\objects\f0
+
+08/17/2026  05:39 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          ..
+08/17/2026  05:39 AM               492 e337a1dce0c164ba9406ef9a5d51fcaa5dc8b4
+               1 File(s)            492 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\objects\f1
+
+08/17/2026  05:40 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          ..
+08/17/2026  05:40 AM                92 4517c87e4938de962e3004c481995c17957d48
+               1 File(s)             92 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\objects\ff
+
+08/17/2026  05:39 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          ..
+08/17/2026  05:39 AM            32,834 3c8d52885e433ea6124ada63a2b0fade6b63ca
+               1 File(s)         32,834 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\objects\info
+
+08/17/2026  05:39 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          ..
+               0 File(s)              0 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\objects\pack
+
+08/17/2026  05:39 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          ..
+               0 File(s)              0 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\refs
+
+08/17/2026  05:40 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          heads
+08/17/2026  05:40 AM    <DIR>          remotes
+08/17/2026  05:39 AM    <DIR>          tags
+               0 File(s)              0 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\refs\heads
+
+08/17/2026  05:40 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          ..
+08/17/2026  05:40 AM                41 main
+               1 File(s)             41 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\refs\remotes
+
+08/17/2026  05:40 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          ..
+08/17/2026  05:40 AM    <DIR>          origin
+               0 File(s)              0 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\refs\remotes\origin
+
+08/17/2026  05:40 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          ..
+08/17/2026  05:40 AM                41 main
+               1 File(s)             41 bytes
+
+ Directory of D:\dev\DinosaurLab\.git\refs\tags
+
+08/17/2026  05:39 AM    <DIR>          .
+08/17/2026  05:40 AM    <DIR>          ..
+               0 File(s)              0 bytes
+
+ Directory of D:\dev\DinosaurLab\dino_models
+
+08/17/2026  06:00 AM    <DIR>          .
+08/17/2026  05:45 AM    <DIR>          ..
+08/17/2026  05:45 AM    <DIR>          deinonych
+08/17/2026  05:45 AM    <DIR>          raptor_indoraptor
+08/17/2026  06:00 AM    <DIR>          trex
+               0 File(s)              0 bytes
+
+ Directory of D:\dev\DinosaurLab\dino_models\deinonych
+
+08/17/2026  05:45 AM    <DIR>          .
+08/17/2026  06:00 AM    <DIR>          ..
+08/16/2026  07:08 PM    <DIR>          source
+08/16/2026  07:08 PM    <DIR>          textures
+               0 File(s)              0 bytes
+
+ Directory of D:\dev\DinosaurLab\dino_models\deinonych\source
 
 08/16/2026  07:08 PM    <DIR>          .
-08/17/2026  05:36 AM    <DIR>          ..
+08/17/2026  05:45 AM    <DIR>          ..
 08/16/2026  07:08 PM           873,744 deino-low.fbx
 08/16/2026  07:08 PM         6,752,832 dinosaur.glb
                2 File(s)      7,626,576 bytes
 
- Directory of D:\dev\DinosaurLab\textures
+ Directory of D:\dev\DinosaurLab\dino_models\deinonych\textures
 
 08/16/2026  07:08 PM    <DIR>          .
-08/17/2026  05:36 AM    <DIR>          ..
+08/17/2026  05:45 AM    <DIR>          ..
 08/16/2026  07:08 PM         3,261,203 Deinonych_NormalsMap.tga.png
 08/16/2026  07:08 PM            66,165 Material__361_albedo.jpg
 08/16/2026  07:08 PM           103,989 Material__362_albedo.jpg
@@ -33,6 +293,57 @@
 08/16/2026  07:08 PM           809,580 Material__36_roughness.jpg
                9 File(s)      5,502,303 bytes
 
+ Directory of D:\dev\DinosaurLab\dino_models\raptor_indoraptor
+
+08/17/2026  05:45 AM    <DIR>          .
+08/17/2026  06:00 AM    <DIR>          ..
+08/17/2026  05:44 AM         5,742,952 raptor_dinosaur_indoraptor.glb
+08/17/2026  05:45 AM    <DIR>          source
+08/17/2026  05:45 AM    <DIR>          textures
+               1 File(s)      5,742,952 bytes
+
+ Directory of D:\dev\DinosaurLab\dino_models\raptor_indoraptor\source
+
+08/17/2026  05:45 AM    <DIR>          .
+08/17/2026  05:45 AM    <DIR>          ..
+08/18/2024  02:18 PM         4,296,620 raptorfbx.fbx
+               1 File(s)      4,296,620 bytes
+
+ Directory of D:\dev\DinosaurLab\dino_models\raptor_indoraptor\textures
+
+08/17/2026  05:45 AM    <DIR>          .
+08/17/2026  05:45 AM    <DIR>          ..
+08/18/2024  02:18 PM           149,980 glasss8s.jpg
+08/18/2024  02:18 PM         1,585,567 rap1.png
+08/18/2024  02:18 PM         3,806,395 raptor.png
+               3 File(s)      5,541,942 bytes
+
+ Directory of D:\dev\DinosaurLab\dino_models\trex
+
+08/17/2026  06:00 AM    <DIR>          .
+08/17/2026  06:00 AM    <DIR>          ..
+08/17/2026  06:00 AM    <DIR>          source
+08/17/2026  06:00 AM    <DIR>          textures
+               0 File(s)              0 bytes
+
+ Directory of D:\dev\DinosaurLab\dino_models\trex\source
+
+08/17/2026  06:00 AM    <DIR>          .
+08/17/2026  06:00 AM    <DIR>          ..
+08/17/2026  06:00 AM        29,468,076 Rampaging T-Rex.glb
+               1 File(s)     29,468,076 bytes
+
+ Directory of D:\dev\DinosaurLab\dino_models\trex\textures
+
+08/17/2026  06:00 AM    <DIR>          .
+08/17/2026  06:00 AM    <DIR>          ..
+08/17/2026  06:00 AM         5,896,958 gltf_embedded_0.png
+08/17/2026  06:00 AM         1,399,097 gltf_embedded_1.png
+08/17/2026  06:00 AM           734,198 gltf_embedded_1@channels=A.png
+08/17/2026  06:00 AM         7,156,894 gltf_embedded_2.png
+08/17/2026  06:00 AM           853,670 gltf_embedded_3@channels=R.png
+               5 File(s)     16,040,817 bytes
+
      Total Files Listed:
-              12 File(s)     13,128,879 bytes
-               8 Dir(s)  649,561,104,384 bytes free
+              64 File(s)     86,351,540 bytes
+             115 Dir(s)  648,641,929,216 bytes free
