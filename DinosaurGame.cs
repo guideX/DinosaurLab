@@ -61,6 +61,16 @@ public sealed class DinosaurGame : Game
             camera!.Reset();
         }
 
+        if (input.Pressed(Keys.D1)) dinosaur.SetAnimation("idle");
+        if (input.Pressed(Keys.D2)) dinosaur.SetAnimation("run");
+        if (input.Pressed(Keys.D3)) dinosaur.SetAnimation("bite");
+        if (input.Pressed(Keys.D4)) dinosaur.SetAnimation("roar");
+        if (input.Pressed(Keys.D5)) dinosaur.SetAnimation("attack_tail");
+        if (input.Pressed(Keys.Space)) dinosaur.TogglePlayback();
+        if (input.Pressed(Keys.OemOpenBrackets)) dinosaur.AdjustPlaybackSpeed(-0.25f);
+        if (input.Pressed(Keys.OemCloseBrackets)) dinosaur.AdjustPlaybackSpeed(0.25f);
+        if (input.Pressed(Keys.B)) dinosaur.SkeletonDebugEnabled = !dinosaur.SkeletonDebugEnabled;
+
         var movement = Vector3.Zero;
         if (input.Down(Keys.W) || input.Down(Keys.Up)) movement.Z -= 1f;
         if (input.Down(Keys.S) || input.Down(Keys.Down)) movement.Z += 1f;
@@ -76,7 +86,7 @@ public sealed class DinosaurGame : Game
         subject.Update(gameTime);
         camera!.Update(input, dinosaur.Position);
         UpdateFps(gameTime);
-        Window.Title = $"Dinosaur Walking Lab | T-Rex | skin yes | joints {dinosaur.JointCount} | clips {dinosaur.AnimationCount} | {dinosaur.ActiveAnimationName} | {fps:0} FPS";
+        Window.Title = $"Dinosaur Walking Lab | T-Rex | {dinosaur.ActiveAnimationName} {dinosaur.AnimationTime:0.00}/{dinosaur.AnimationDuration:0.00}s | x{dinosaur.PlaybackSpeed:0.00} {(dinosaur.IsPlaying ? "playing" : "paused")} | joints {dinosaur.JointCount} | env {environment!.OptionalAssetStatus} | {fps:0} FPS";
         base.Update(gameTime);
     }
 

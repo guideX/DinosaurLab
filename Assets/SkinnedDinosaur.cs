@@ -5,48 +5,56 @@ namespace DinosaurLab;
 
 public sealed class SkinnedDinosaur : IDisposable
 {
-    private const bool PlayEmbeddedAnimations = false;
     private readonly GltfAsset asset;
     private readonly GltfSkin skin;
     private readonly GltfPrimitive primitive;
+    private readonly int meshNodeIndex;
     private readonly Vector3[] basePositions;
     private readonly Vector3[] baseNormals;
     private readonly Vector2[] baseTexCoords;
-    private readonly byte[] baseJoints;
+    private readonly int[] baseJoints;
     private readonly Vector4[] baseWeights;
     private readonly int[] indices;
+    private readonly Vector3[] skinnedPositions;
+    private readonly Vector3[] skinnedNormals;
     private readonly VertexPositionNormalTexture[] skinnedVertices;
-    private readonly Vector3[] translations;
-    private readonly Quaternion[] rotations;
-    private readonly Vector3[] scales;
-    private readonly Matrix[] globalTransforms;
     private readonly Matrix[] skinTransforms;
-    private readonly bool[] visited;
-    private readonly Matrix rootTransform;
+    private readonly GltfPoseEvaluator pose;
     private readonly VertexBuffer vertexBuffer;
     private readonly IndexBuffer indexBuffer;
     private readonly BasicEffect effect;
-    private readonly Texture2D? diffuseTexture = null;
+    private readonly BasicEffect skeletonEffect;
+    private readonly VertexBuffer skeletonVertexBuffer;
+    private readonly VertexPositionColor[] skeletonVertices;
+    private readonly Texture2D? diffuseTexture;
     private readonly BoundingBox restBounds;
+    private readonly SkinningAudit skinningAudit;
     private bool disposed;
 
     public string SourcePath => asset.SourcePath;
     public int JointCount => skin.Joints.Count;
     public int AnimationCount => asset.Animations.Count;
-    public string ActiveAnimationName => !PlayEmbeddedAnimations ? "static rest pose" : asset.Animations.Count == 0 ? "none" : asset.Animations[ActiveAnimation].Name;
+    public string ActiveAnimationName => asset.Animations.Count == 0 ? "none" : asset.Animations[ActiveAnimation].Name;
     public string AnimationNames => asset.Animations.Count == 0 ? "none" : string.Join(", ", asset.Animations.Select(animation => animation.Name));
     public IReadOnlyList<GltfAnimation> Animations => asset.Animations;
     public int ActiveAnimation { get; private set; }
     public float AnimationTime { get; private set; }
+    public float AnimationDuration => asset.Animations.Count == 0 ? 0f : asset.Animations[ActiveAnimation].Duration;
+    public float PlaybackSpeed { get; private set; } = 1f;
+    public bool IsPlaying { get; private set; } = true;
+    public bool SkeletonDebugEnabled { get; set; }
     public Vector3 Position { get; set; }
     public float Yaw { get; set; }
     public BoundingBox Bounds => restBounds;
+    public SkinningAudit SkinningAudit => skinningAudit;
+    public string BindPoseReport { get; }
+    public string RootMotionSummary { get; }
 
     public SkinnedDinosaur(GraphicsDevice graphicsDevice, string path)
     {
         asset = GltfAsset.Load(path);
-        var meshNode = asset.Nodes.FirstOrDefault(node => node.Mesh >= 0 && node.Skin >= 0)
-            ?? throw new InvalidDataException("The selected glTF contains no skinned mesh node.");
+        meshNodeIndex = FindSkinnedMeshNode(asset);
+        var meshNode = asset.Nodes[meshNodeIndex];
         skin = asset.Skins[meshNode.Skin];
         primitive = asset.Meshes[meshNode.Mesh].Primitives[0];
 
@@ -63,27 +71,25 @@ public sealed class SkinnedDinosaur : IDisposable
         basePositions = ToVector3(asset.ReadAccessor(positionAccessor));
         baseNormals = ToVector3(asset.ReadAccessor(normalAccessor));
         baseTexCoords = ToVector2(asset.ReadAccessor(texCoordAccessor));
-        var joints = asset.ReadAccessor(jointsAccessor);
-        baseJoints = new byte[joints.Length];
-        for (var index = 0; index < joints.Length; index++) baseJoints[index] = (byte)joints[index];
+        baseJoints = asset.ReadAccessorInts(jointsAccessor);
         baseWeights = ToVector4(asset.ReadAccessor(weightsAccessor));
         indices = asset.ReadIndices(primitive.Indices);
+        skinnedPositions = new Vector3[basePositions.Length];
+        skinnedNormals = new Vector3[baseNormals.Length];
         skinnedVertices = new VertexPositionNormalTexture[basePositions.Length];
-
-        translations = new Vector3[asset.Nodes.Count];
-        rotations = new Quaternion[asset.Nodes.Count];
-        scales = new Vector3[asset.Nodes.Count];
-        globalTransforms = new Matrix[asset.Nodes.Count];
         skinTransforms = new Matrix[skin.Joints.Count];
-        visited = new bool[asset.Nodes.Count];
-        rootTransform = asset.SceneRoots.Count > 0 ? asset.Nodes[asset.SceneRoots[0]].LocalTransform : Matrix.Identity;
+        pose = new GltfPoseEvaluator(asset);
+        skinningAudit = GltfSkinningMath.Audit(baseJoints, baseWeights, skin.Joints.Count);
 
-        for (var node = 0; node < asset.Nodes.Count; node++)
-        {
-            translations[node] = asset.Nodes[node].Translation;
-            rotations[node] = asset.Nodes[node].Rotation;
-            scales[node] = asset.Nodes[node].Scale;
-        }
+        var positionAudit = asset.DescribeAccessor(positionAccessor);
+        var jointsAudit = asset.DescribeAccessor(jointsAccessor);
+        var weightsAudit = asset.DescribeAccessor(weightsAccessor);
+        Console.WriteLine($"T-Rex skin audit: meshNode={meshNodeIndex} skin={meshNode.Skin} joints={skin.Joints.Count} inverseBind={skin.InverseBindMatrices.Count}");
+        Console.WriteLine($"  POSITION accessor: componentType={positionAudit.ComponentType} type={positionAudit.Type} count={positionAudit.Count} stride={positionAudit.EffectiveByteStride} accessorOffset={positionAudit.AccessorByteOffset} viewOffset={positionAudit.BufferViewByteOffset}");
+        Console.WriteLine($"  JOINTS_0 accessor: componentType={jointsAudit.ComponentType} type={jointsAudit.Type} count={jointsAudit.Count} normalized={jointsAudit.Normalized} stride={jointsAudit.EffectiveByteStride} accessorOffset={jointsAudit.AccessorByteOffset} viewOffset={jointsAudit.BufferViewByteOffset}");
+        Console.WriteLine($"  WEIGHTS_0 accessor: componentType={weightsAudit.ComponentType} type={weightsAudit.Type} count={weightsAudit.Count} normalized={weightsAudit.Normalized} stride={weightsAudit.EffectiveByteStride} accessorOffset={weightsAudit.AccessorByteOffset} viewOffset={weightsAudit.BufferViewByteOffset}");
+        Console.WriteLine($"  weights: minSum={skinningAudit.MinimumWeightSum:0.######} maxSum={skinningAudit.MaximumWeightSum:0.######} maxError={skinningAudit.MaximumWeightSumError:0.######} zeroWeightVertices={skinningAudit.ZeroWeightVertices} invalidJointInfluences={skinningAudit.InvalidJointInfluences}");
+        PrintRepresentativeInfluences();
 
         effect = new BasicEffect(graphicsDevice)
         {
@@ -128,35 +134,73 @@ public sealed class SkinnedDinosaur : IDisposable
         vertexBuffer = new VertexBuffer(graphicsDevice, VertexPositionNormalTexture.VertexDeclaration, skinnedVertices.Length, BufferUsage.WriteOnly);
         indexBuffer = new IndexBuffer(graphicsDevice, IndexElementSize.ThirtyTwoBits, indices.Length, BufferUsage.WriteOnly);
         indexBuffer.SetData(indices);
+
+        skeletonVertices = new VertexPositionColor[skin.Joints.Count * 8];
+        skeletonVertexBuffer = new VertexBuffer(graphicsDevice, VertexPositionColor.VertexDeclaration, skeletonVertices.Length, BufferUsage.WriteOnly);
+        skeletonEffect = new BasicEffect(graphicsDevice)
+        {
+            VertexColorEnabled = true,
+            LightingEnabled = false
+        };
+
         ActiveAnimation = FindAnimation("idle");
-        EvaluatePose(0f);
+        pose.Evaluate(null, 0f, meshNodeIndex);
+        pose.BuildSkinMatrices(skin, skinTransforms);
+        GltfSkinningMath.Skin(basePositions, baseNormals, baseJoints, baseWeights, skinTransforms, skinnedPositions, skinnedNormals);
+        var bindScenePositions = TransformPositions(skinnedPositions, pose.MeshGlobalTransform);
+        restBounds = ComputeBounds(bindScenePositions);
+        var bindExpected = TransformPositions(basePositions, pose.MeshGlobalTransform);
+        BindPoseReport = BuildBindPoseReport(bindExpected, bindScenePositions);
+        Console.WriteLine($"{BindPoseReport}");
+
+        RootMotionSummary = BuildRootMotionSummary();
+        Console.WriteLine($"{RootMotionSummary}");
+
+        EvaluatePose();
         vertexBuffer.SetData(skinnedVertices);
-        restBounds = ComputeBounds(skinnedVertices);
     }
 
     public void SetAnimation(int index)
     {
-        if (!PlayEmbeddedAnimations || asset.Animations.Count == 0) return;
+        if (asset.Animations.Count == 0) return;
         ActiveAnimation = Math.Clamp(index, 0, asset.Animations.Count - 1);
         AnimationTime = 0f;
+        IsPlaying = true;
+        EvaluatePose();
     }
+
+    public bool SetAnimation(string name)
+    {
+        for (var index = 0; index < asset.Animations.Count; index++)
+        {
+            if (!asset.Animations[index].Name.Equals(name, StringComparison.OrdinalIgnoreCase)) continue;
+            SetAnimation(index);
+            return true;
+        }
+        return false;
+    }
+
+    public void TogglePlayback() => IsPlaying = !IsPlaying;
+
+    public void AdjustPlaybackSpeed(float amount) => PlaybackSpeed = MathHelper.Clamp(PlaybackSpeed + amount, 0.05f, 4f);
 
     public void Update(GameTime gameTime)
     {
-        if (PlayEmbeddedAnimations && asset.Animations.Count > 0)
+        if (IsPlaying && asset.Animations.Count > 0 && AnimationDuration > 0f)
         {
-            var animation = asset.Animations[ActiveAnimation];
-            AnimationTime += (float)gameTime.ElapsedGameTime.TotalSeconds;
-            if (animation.Duration > 0f) AnimationTime %= animation.Duration;
+            AnimationTime += (float)gameTime.ElapsedGameTime.TotalSeconds * PlaybackSpeed;
+            AnimationTime %= AnimationDuration;
+            if (AnimationTime < 0f) AnimationTime += AnimationDuration;
         }
-        EvaluatePose(AnimationTime);
+        EvaluatePose();
         vertexBuffer.SetData(0, skinnedVertices, 0, skinnedVertices.Length, VertexPositionNormalTexture.VertexDeclaration.VertexStride);
+        if (SkeletonDebugEnabled) skeletonVertexBuffer.SetData(skeletonVertices);
     }
 
     public void Draw(GraphicsDevice graphicsDevice, Matrix view, Matrix projection)
     {
-        var modelWorld = Matrix.CreateRotationY(Yaw) * Matrix.CreateTranslation(Position + new Vector3(0f, -restBounds.Min.Y, 0f));
-        effect.World = modelWorld;
+        var subjectWorld = Matrix.CreateRotationY(Yaw) * Matrix.CreateTranslation(Position + new Vector3(0f, -restBounds.Min.Y, 0f));
+        effect.World = pose.MeshGlobalTransform * subjectWorld;
         effect.View = view;
         effect.Projection = projection;
         graphicsDevice.SetVertexBuffer(vertexBuffer);
@@ -166,129 +210,93 @@ public sealed class SkinnedDinosaur : IDisposable
             pass.Apply();
             graphicsDevice.DrawIndexedPrimitives(PrimitiveType.TriangleList, 0, 0, indices.Length / 3);
         }
+
+        if (!SkeletonDebugEnabled || skeletonVertexCount == 0) return;
+        skeletonEffect.World = subjectWorld;
+        skeletonEffect.View = view;
+        skeletonEffect.Projection = projection;
+        graphicsDevice.DepthStencilState = DepthStencilState.None;
+        graphicsDevice.SetVertexBuffer(skeletonVertexBuffer);
+        foreach (var pass in skeletonEffect.CurrentTechnique.Passes)
+        {
+            pass.Apply();
+            graphicsDevice.DrawPrimitives(PrimitiveType.LineList, 0, skeletonVertexCount / 2);
+        }
+        graphicsDevice.DepthStencilState = DepthStencilState.Default;
     }
 
-    private void EvaluatePose(float time)
+    private int skeletonVertexCount;
+
+    private void EvaluatePose()
     {
-        for (var node = 0; node < asset.Nodes.Count; node++)
-        {
-            translations[node] = asset.Nodes[node].Translation;
-            rotations[node] = asset.Nodes[node].Rotation;
-            scales[node] = asset.Nodes[node].Scale;
-        }
+        var animation = asset.Animations.Count == 0 ? null : asset.Animations[ActiveAnimation];
+        pose.Evaluate(animation, AnimationTime, meshNodeIndex);
+        pose.BuildSkinMatrices(skin, skinTransforms);
+        GltfSkinningMath.Skin(basePositions, baseNormals, baseJoints, baseWeights, skinTransforms, skinnedPositions, skinnedNormals);
+        for (var vertex = 0; vertex < skinnedVertices.Length; vertex++)
+            skinnedVertices[vertex] = new VertexPositionNormalTexture(skinnedPositions[vertex], skinnedNormals[vertex], baseTexCoords[vertex]);
+        if (SkeletonDebugEnabled) UpdateSkeletonVertices();
+    }
 
-        if (PlayEmbeddedAnimations && asset.Animations.Count > 0)
+    private void UpdateSkeletonVertices()
+    {
+        skeletonVertexCount = 0;
+        foreach (var jointNode in skin.Joints)
         {
-            foreach (var track in asset.Animations[ActiveAnimation].Tracks)
-            {
-                if (track.Node < 0 || track.Node >= translations.Length) continue;
-                Sample(track, time, out var vector, out var quaternion);
-                switch (track.Path)
-                {
-                    case "translation": translations[track.Node] = vector; break;
-                    case "scale": scales[track.Node] = vector; break;
-                    case "rotation": rotations[track.Node] = quaternion; break;
-                }
-            }
-        }
-
-        Array.Fill(globalTransforms, Matrix.Identity);
-        Array.Clear(visited, 0, visited.Length);
-        foreach (var root in asset.SceneRoots) UpdateGlobal(root, Matrix.Identity, visited, skipSelf: true);
-        for (var node = 0; node < globalTransforms.Length; node++)
-        {
-            if (!visited[node]) UpdateGlobal(node, Matrix.Identity, visited, skipSelf: false);
-        }
-
-        for (var joint = 0; joint < skin.Joints.Count; joint++)
-        {
-            skinTransforms[joint] = globalTransforms[skin.Joints[joint]] * skin.InverseBindMatrices[joint];
-        }
-
-        for (var vertex = 0; vertex < basePositions.Length; vertex++)
-        {
-            var position = Vector3.Zero;
-            var normal = Vector3.Zero;
-            var weightSum = 0f;
-            for (var influence = 0; influence < 4; influence++)
-            {
-                var weights = baseWeights[vertex];
-                var weight = influence switch { 0 => weights.X, 1 => weights.Y, 2 => weights.Z, _ => weights.W };
-                if (weight <= 0.00001f) continue;
-                var jointIndex = baseJoints[vertex * 4 + influence];
-                if (jointIndex >= skinTransforms.Length) continue;
-                position += Vector3.Transform(basePositions[vertex], skinTransforms[jointIndex]) * weight;
-                normal += Vector3.TransformNormal(baseNormals[vertex], skinTransforms[jointIndex]) * weight;
-                weightSum += weight;
-            }
-            if (weightSum < 0.00001f)
-            {
-                position = basePositions[vertex];
-                normal = baseNormals[vertex];
-            }
-            else if (MathF.Abs(weightSum - 1f) > 0.0001f)
-            {
-                position /= weightSum;
-                normal /= weightSum;
-            }
-            if (normal.LengthSquared() > 0.0001f) normal.Normalize();
-            position = Vector3.Transform(position, rootTransform);
-            normal = Vector3.TransformNormal(normal, rootTransform);
-            if (normal.LengthSquared() > 0.0001f) normal.Normalize();
-            skinnedVertices[vertex] = new VertexPositionNormalTexture(position, normal, baseTexCoords[vertex]);
+            var position = pose.GetGlobalPosition(jointNode);
+            var parent = asset.Nodes[jointNode].ParentIndex;
+            if (parent >= 0) AddDebugLine(pose.GetGlobalPosition(parent), position, Color.Gold);
+            const float size = 0.035f;
+            AddDebugLine(position - Vector3.UnitX * size, position + Vector3.UnitX * size, Color.Red);
+            AddDebugLine(position - Vector3.UnitY * size, position + Vector3.UnitY * size, Color.LimeGreen);
+            AddDebugLine(position - Vector3.UnitZ * size, position + Vector3.UnitZ * size, Color.CornflowerBlue);
         }
     }
 
-    private void UpdateGlobal(int nodeIndex, Matrix parent, bool[] visited, bool skipSelf)
+    private void AddDebugLine(Vector3 start, Vector3 end, Color color)
     {
-        if (nodeIndex < 0 || nodeIndex >= globalTransforms.Length || visited[nodeIndex]) return;
-        var local = skipSelf ? Matrix.Identity : GltfTransform.FromTrs(translations[nodeIndex], rotations[nodeIndex], scales[nodeIndex]);
-        globalTransforms[nodeIndex] = local * parent;
-        visited[nodeIndex] = true;
-        foreach (var child in asset.Nodes[nodeIndex].Children) UpdateGlobal(child, globalTransforms[nodeIndex], visited, skipSelf: false);
+        if (skeletonVertexCount + 2 > skeletonVertices.Length) return;
+        skeletonVertices[skeletonVertexCount++] = new VertexPositionColor(start, color);
+        skeletonVertices[skeletonVertexCount++] = new VertexPositionColor(end, color);
     }
 
-    private static void Sample(GltfTrack track, float time, out Vector3 vector, out Quaternion quaternion)
+    private string BuildBindPoseReport(Vector3[] expected, Vector3[] actual)
     {
-        vector = Vector3.Zero;
-        quaternion = Quaternion.Identity;
-        if (track.Times.Length == 0) return;
-        var first = 0;
-        var second = 0;
-        if (track.Times.Length > 1)
+        var max = 0f;
+        var sum = 0d;
+        for (var index = 0; index < expected.Length; index++)
         {
-            if (time <= track.Times[0]) second = 1;
-            else if (time >= track.Times[^1]) { first = track.Times.Length - 1; second = first; }
-            else
-            {
-                var low = 0;
-                var high = track.Times.Length - 1;
-                while (low + 1 < high)
-                {
-                    var middle = (low + high) / 2;
-                    if (track.Times[middle] <= time) low = middle; else high = middle;
-                }
-                first = low;
-                second = high;
-            }
+            var error = Vector3.Distance(expected[index], actual[index]);
+            max = MathF.Max(max, error);
+            sum += error * error;
         }
+        var rms = MathF.Sqrt((float)(sum / expected.Length));
+        return $"Bind-pose invariant: vertices={expected.Length} RMS={rms:0.######} max={max:0.######} meshSpace=IBM*jointGlobal*inverse(meshGlobal)";
+    }
 
-        var firstOffset = first * track.Components;
-        var secondOffset = second * track.Components;
-        var amount = first == second ? 0f : MathHelper.Clamp((time - track.Times[first]) / (track.Times[second] - track.Times[first]), 0f, 1f);
-        if (track.Interpolation == "STEP") amount = 0f;
-        if (track.Components == 3)
+    private string BuildRootMotionSummary()
+    {
+        var run = asset.Animations.FirstOrDefault(animation => animation.Name.Equals("run", StringComparison.OrdinalIgnoreCase));
+        if (run is null) return "Root motion: no run clip present.";
+        var rootNode = skin.Skeleton >= 0 ? skin.Skeleton : skin.Joints[0];
+        pose.Evaluate(run, 0f, meshNodeIndex);
+        var start = pose.GetGlobalPosition(rootNode);
+        pose.Evaluate(run, run.Duration, meshNodeIndex);
+        var end = pose.GetGlobalPosition(rootNode);
+        var displacement = end - start;
+        EvaluatePose();
+        var translationTrack = run.Tracks.FirstOrDefault(track => track.Node == rootNode && track.Path == "translation");
+        return translationTrack is null
+            ? $"Root motion: candidate node={rootNode} '{asset.Nodes[rootNode].Name}' has no translation channel; displacement={displacement.Length():0.######} (scene units)."
+            : $"Root motion: candidate node={rootNode} '{asset.Nodes[rootNode].Name}', global displacement over run={displacement.Length():0.######} scene units ({displacement}), translation channel present; run is treated as supplied, not extracted.";
+    }
+
+    private void PrintRepresentativeInfluences()
+    {
+        for (var vertex = 0; vertex < Math.Min(3, basePositions.Length); vertex++)
         {
-            var a = new Vector3(track.Values[firstOffset], track.Values[firstOffset + 1], track.Values[firstOffset + 2]);
-            var b = new Vector3(track.Values[secondOffset], track.Values[secondOffset + 1], track.Values[secondOffset + 2]);
-            vector = Vector3.Lerp(a, b, amount);
-        }
-        else if (track.Components == 4)
-        {
-            var a = new Quaternion(track.Values[firstOffset], track.Values[firstOffset + 1], track.Values[firstOffset + 2], track.Values[firstOffset + 3]);
-            var b = new Quaternion(track.Values[secondOffset], track.Values[secondOffset + 1], track.Values[secondOffset + 2], track.Values[secondOffset + 3]);
-            quaternion = Quaternion.Slerp(a, b, amount);
-            quaternion.Normalize();
+            var weights = baseWeights[vertex];
+            Console.WriteLine($"  vertex[{vertex}] position={basePositions[vertex]} joints=[{baseJoints[vertex * 4]},{baseJoints[vertex * 4 + 1]},{baseJoints[vertex * 4 + 2]},{baseJoints[vertex * 4 + 3]}] weights={weights} sum={weights.X + weights.Y + weights.Z + weights.W:0.######}");
         }
     }
 
@@ -297,6 +305,20 @@ public sealed class SkinnedDinosaur : IDisposable
         for (var index = 0; index < asset.Animations.Count; index++)
             if (asset.Animations[index].Name.Equals(name, StringComparison.OrdinalIgnoreCase)) return index;
         return 0;
+    }
+
+    private static int FindSkinnedMeshNode(GltfAsset asset)
+    {
+        for (var node = 0; node < asset.Nodes.Count; node++)
+            if (asset.Nodes[node].Mesh >= 0 && asset.Nodes[node].Skin >= 0) return node;
+        throw new InvalidDataException("The selected glTF contains no skinned mesh node.");
+    }
+
+    private static Vector3[] TransformPositions(Vector3[] positions, Matrix transform)
+    {
+        var result = new Vector3[positions.Length];
+        for (var index = 0; index < positions.Length; index++) result[index] = Vector3.Transform(positions[index], transform);
+        return result;
     }
 
     private static Vector3[] ToVector3(float[] values)
@@ -320,14 +342,14 @@ public sealed class SkinnedDinosaur : IDisposable
         return result;
     }
 
-    private static BoundingBox ComputeBounds(VertexPositionNormalTexture[] vertices)
+    private static BoundingBox ComputeBounds(Vector3[] positions)
     {
         var min = new Vector3(float.MaxValue);
         var max = new Vector3(float.MinValue);
-        foreach (var vertex in vertices)
+        foreach (var position in positions)
         {
-            min = Vector3.Min(min, vertex.Position);
-            max = Vector3.Max(max, vertex.Position);
+            min = Vector3.Min(min, position);
+            max = Vector3.Max(max, position);
         }
         return new BoundingBox(min, max);
     }
@@ -337,6 +359,8 @@ public sealed class SkinnedDinosaur : IDisposable
         if (disposed) return;
         disposed = true;
         diffuseTexture?.Dispose();
+        skeletonEffect.Dispose();
+        skeletonVertexBuffer.Dispose();
         effect.Dispose();
         vertexBuffer.Dispose();
         indexBuffer.Dispose();

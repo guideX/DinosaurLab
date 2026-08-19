@@ -17,6 +17,7 @@ public sealed class EnvironmentRenderer : IDisposable
     private bool disposed;
 
     public bool HasImportedRocks => smallRock is not null;
+    public string OptionalAssetStatus { get; }
 
     public EnvironmentRenderer(GraphicsDevice graphicsDevice, string? rocksPath)
     {
@@ -64,6 +65,9 @@ public sealed class EnvironmentRenderer : IDisposable
                 rockTexture = null;
             }
         }
+
+        OptionalAssetStatus = HasImportedRocks ? "rocks loaded" : "procedural ground only";
+        Console.WriteLine($"Environment: {OptionalAssetStatus}; optional rocks path={(rocksPath ?? "missing")}");
     }
 
     public void Draw(Matrix view, Matrix projection)

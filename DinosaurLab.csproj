@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <Compile Remove="tools\**" />
+    <Compile Remove="Tests\**" />
   </ItemGroup>
 
   <ItemGroup>

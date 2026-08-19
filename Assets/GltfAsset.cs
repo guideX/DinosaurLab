@@ -101,6 +101,47 @@ public sealed class GltfAsset : IDisposable
         return values;
     }
 
+    public int[] ReadAccessorInts(int accessorIndex)
+    {
+        var accessor = accessors[accessorIndex];
+        if (accessor.Normalized) throw new InvalidDataException($"Integer accessor {accessorIndex} is normalized and cannot represent joint indices.");
+        var view = bufferViews[accessor.BufferView];
+        var componentCount = ComponentCount(accessor.Type);
+        var componentSize = ComponentSize(accessor.ComponentType);
+        var elementSize = componentSize * componentCount;
+        var stride = view.ByteStride > 0 ? view.ByteStride : elementSize;
+        var start = view.ByteOffset + accessor.ByteOffset;
+        var values = new int[accessor.Count * componentCount];
+        for (var element = 0; element < accessor.Count; element++)
+        {
+            var elementStart = start + element * stride;
+            for (var component = 0; component < componentCount; component++)
+                values[element * componentCount + component] = ReadInteger(binary, elementStart + component * componentSize, accessor.ComponentType);
+        }
+        return values;
+    }
+
+    public GltfAccessorAudit DescribeAccessor(int accessorIndex)
+    {
+        var accessor = accessors[accessorIndex];
+        var view = accessor.BufferView >= 0 ? bufferViews[accessor.BufferView] : null;
+        var componentSize = ComponentSize(accessor.ComponentType);
+        var componentCount = ComponentCount(accessor.Type);
+        return new GltfAccessorAudit(
+            accessorIndex,
+            accessor.BufferView,
+            accessor.ByteOffset,
+            view?.ByteOffset ?? 0,
+            view?.ByteStride ?? 0,
+            view?.ByteStride > 0 ? view.ByteStride : componentSize * componentCount,
+            accessor.ComponentType,
+            accessor.Normalized,
+            accessor.Count,
+            accessor.Type,
+            componentSize,
+            componentCount);
+    }
+
     public int[] ReadIndices(int accessorIndex)
     {
         var accessor = accessors[accessorIndex];
@@ -160,7 +201,8 @@ public sealed class GltfAsset : IDisposable
                 Name = String(element, "name", "node"),
                 Mesh = Int(element, "mesh", -1),
                 Skin = Int(element, "skin", -1),
-                LocalTransform = ReadNodeTransform(element)
+                LocalTransform = ReadNodeTransform(element),
+                HasExplicitMatrix = TryGet(element, "matrix", out _)
             };
             if (TryGet(element, "matrix", out _))
             {
@@ -183,6 +225,9 @@ public sealed class GltfAsset : IDisposable
             node.Children.AddRange(Array(element, "children").Select(child => child.GetInt32()));
             nodes.Add(node);
         }
+        for (var parent = 0; parent < nodes.Count; parent++)
+            foreach (var child in nodes[parent].Children)
+                if (child >= 0 && child < nodes.Count) nodes[child].ParentIndex = parent;
         return nodes;
     }
 
@@ -296,7 +341,7 @@ public sealed class GltfAsset : IDisposable
 
     private static Matrix ReadNodeTransform(JsonElement element)
     {
-        if (TryGet(element, "matrix", out var matrix)) return MatrixFromGltf(matrix.EnumerateArray().Select(value => value.GetSingle()).ToArray(), 0);
+        if (TryGet(element, "matrix", out var matrix)) return GltfTransform.FromGltfMatrix(matrix.EnumerateArray().Select(value => value.GetSingle()).ToArray(), 0);
         var translation = Vector3FromArray(GetArray(element, "translation"), Vector3.Zero);
         var rotation = QuaternionFromArray(GetArray(element, "rotation"), Quaternion.Identity);
         var scale = Vector3FromArray(GetArray(element, "scale"), Vector3.One);
@@ -304,13 +349,7 @@ public sealed class GltfAsset : IDisposable
     }
 
     private static Matrix MatrixFromGltf(float[] values, int offset)
-    {
-        return new Matrix(
-            values[offset + 0], values[offset + 1], values[offset + 2], values[offset + 3],
-            values[offset + 4], values[offset + 5], values[offset + 6], values[offset + 7],
-            values[offset + 8], values[offset + 9], values[offset + 10], values[offset + 11],
-            values[offset + 12], values[offset + 13], values[offset + 14], values[offset + 15]);
-    }
+        => GltfTransform.FromGltfMatrix(values, offset);
 
     private static float ReadComponent(byte[] data, int offset, int componentType, bool normalized)
     {
@@ -335,6 +374,14 @@ public sealed class GltfAsset : IDisposable
             _ => value
         };
     }
+
+    private static int ReadInteger(byte[] data, int offset, int componentType) => componentType switch
+    {
+        5121 => data[offset],
+        5123 => BitConverter.ToUInt16(data, offset),
+        5125 => checked((int)BitConverter.ToUInt32(data, offset)),
+        _ => throw new InvalidDataException($"Unsupported integer accessor component type {componentType}")
+    };
 
     private static int ComponentSize(int componentType) => componentType switch
     {
@@ -422,11 +469,27 @@ public sealed class GltfNode
     public int Mesh { get; init; } = -1;
     public int Skin { get; init; } = -1;
     public Matrix LocalTransform { get; init; } = Matrix.Identity;
+    public bool HasExplicitMatrix { get; init; }
+    public int ParentIndex { get; internal set; } = -1;
     public Vector3 Translation { get; set; }
     public Quaternion Rotation { get; set; } = Quaternion.Identity;
     public Vector3 Scale { get; set; } = Vector3.One;
     public List<int> Children { get; } = new();
 }
+
+public sealed record GltfAccessorAudit(
+    int Index,
+    int BufferView,
+    int AccessorByteOffset,
+    int BufferViewByteOffset,
+    int ByteStride,
+    int EffectiveByteStride,
+    int ComponentType,
+    bool Normalized,
+    int Count,
+    string Type,
+    int ComponentSize,
+    int ComponentCount);
 
 public sealed class GltfMesh
 {
@@ -475,8 +538,25 @@ public sealed class GltfTrack
     public int Components { get; init; }
 }
 
-internal static class GltfTransform
+public static class GltfTransform
 {
+    /// <summary>
+    /// glTF matrices are column-vector matrices serialized column-major. MonoGame's
+    /// Vector3.Transform uses row vectors. Directly placing the serialized 16 values
+    /// into a MonoGame Matrix therefore produces the mathematical transpose needed by
+    /// the row-vector runtime; this is an intentional conversion, not an arbitrary
+    /// visual transpose.
+    /// </summary>
+    public static Matrix FromGltfMatrix(float[] values, int offset)
+    {
+        if (values.Length - offset < 16) throw new ArgumentException("A glTF MAT4 requires 16 values.", nameof(values));
+        return new Matrix(
+            values[offset + 0], values[offset + 1], values[offset + 2], values[offset + 3],
+            values[offset + 4], values[offset + 5], values[offset + 6], values[offset + 7],
+            values[offset + 8], values[offset + 9], values[offset + 10], values[offset + 11],
+            values[offset + 12], values[offset + 13], values[offset + 14], values[offset + 15]);
+    }
+
     public static Matrix FromTrs(Vector3 translation, Quaternion rotation, Vector3 scale)
     {
         var x = rotation.X;
